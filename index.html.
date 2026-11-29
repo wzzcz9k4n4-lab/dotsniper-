@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DotSniper</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b12;color:white;
+ font-family:Arial,sans-serif;padding:25px 16px
+}
+main{max-width:500px;margin:auto}
+h1{text-align:center;color:#a78bfa;font-size:34px}
+p{text-align:center;color:#999}
+.panel{
+ background:#151824;border:1px solid #292e40;
+ padding:20px;border-radius:18px;margin-top:20px
+}
+button,select{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;font-size:16px
+}
+button{background:#7655e8;color:white;font-weight:bold}
+select{background:#252a3b;color:white}
+.result{
+ background:#10131e;padding:12px;border-radius:10px;
+ margin-top:10px;display:flex;justify-content:space-between;
+ align-items:center;direction:ltr
+}
+.result button{width:auto;padding:8px;margin:0}
+.small{color:#999;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>DOTSNIPER</h1>
+<p>USERNAME GENERATOR</p>
+
+<div class="panel">
+<label>نوع اليوزر</label>
+<select id="type">
+<option value="3">ثلاثي</option>
+<option value="4">رباعي</option>
+<option value="both">الاثنين</option>
+</select>
+
+<label>عدد النتائج</label>
+<select id="amount">
+<option>10</option>
+<option>20</option>
+<option>50</option>
+<option>100</option>
+</select>
+
+<button onclick="generate()">توليد اليوزرات</button>
+<button onclick="showFavorites()">المفضلة ⭐</button>
+<div id="results"></div>
+</div>
+<p class="small">DotSniper — توليد اقتراحات فقط، دون فحص التوفر</p>
+</main>
+
+<script>
+let favorites=JSON.parse(localStorage.getItem("dotfav")||"[]");
+
+function makeName(length){
+ const chars="abcdefghijklmnopqrstuvwxyz0123456789";
+ let name="";
+ for(let i=0;i<length;i++)
+ name+=chars[Math.floor(Math.random()*chars.length)];
+ return name;
+}
+
+function generate(){
+ const type=document.getElementById("type").value;
+ const amount=Number(document.getElementById("amount").value);
+ const lengths=type==="both"?[3,4]:[Number(type)];
+ const names=[];
+ while(names.length<amount){
+  let name=makeName(lengths[Math.floor(Math.random()*lengths.length)]);
+  if(!names.includes(name))names.push(name);
+ }
+ display(names);
+}
+
+function display(names){
+ const box=document.getElementById("results");
+ box.innerHTML="";
+ names.forEach(name=>{
+  const item=document.createElement("div");
+  item.className="result";
+  const label=document.createElement("strong");
+  label.textContent=name;
+  const copy=document.createElement("button");
+  copy.textContent="نسخ";
+  copy.onclick=()=>navigator.clipboard.writeText(name);
+  const save=document.createElement("button");
+  save.textContent=favorites.includes(name)?"⭐":"☆";
+  save.onclick=()=>{
+   favorites.includes(name)?
+    favorites=favorites.filter(x=>x!==name):
+    favorites.push(name);
+   localStorage.setItem("dotfav",JSON.stringify(favorites));
+   save.textContent=favorites.includes(name)?"⭐":"☆";
+  };
+  item.append(label,copy,save);
+  box.appendChild(item);
+ });
+}
+
+function showFavorites(){display(favorites);}
+</script>
+</body>
+</html>
